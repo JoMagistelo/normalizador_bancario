@@ -1,0 +1,94 @@
+NORMALIZADOR PDF BANCARIO - VERSION 2.0
+=======================================
+
+PROGRAMA LOCAL PARA WINDOWS
+Esta es la v1.0 con todas sus funciones originales, mas un boton de
+EXPORTAR siempre visible en la parte superior y la posibilidad de eliminar
+una pagina elegida Y TODAS LAS POSTERIORES de una sola vez.
+NO modifica los PDF originales ni requiere internet.
+
+INSTALACION (SOLO UNA VEZ)
+1. Descomprime todo el archivo ZIP en una carpeta.
+2. Debes tener Python instalado en Windows y el comando "py" disponible.
+3. Doble clic en INSTALAR_DEPENDENCIAS.bat.
+4. Doble clic en INICIAR_NORMALIZADOR.bat.
+
+USO: ESCALADO POR PAGINA
+1. Abre el PDF DIGITAL de referencia.
+2. Abre el PDF ESCANEADO que deseas corregir.
+3. Marca "Escalado por pagina".
+4. En "Pagina escaneada" selecciona la hoja que vas a ajustar.
+   Tambien puedes usar "< Anterior" y "Siguiente >".
+5. Ajusta Ancho (%), Alto (%), Mover X (mm), Mover Y (mm) y Rotacion.
+   La rotacion se controla con el deslizador (+/- 10 grados) o escribiendo
+   directamente cualquier valor de -180 a +180 en el campo "grados".
+   Un valor positivo gira visualmente hacia la izquierda (antihorario).
+6. Si es necesario, cambia la "Pagina digital" de referencia.
+   La aplicacion recuerda esa eleccion para cada pagina escaneada.
+7. Pasa a otra pagina: sus parametros son independientes.
+   Al volver a una pagina se recuperan EXACTAMENTE sus ajustes.
+8. Repite las paginas que lo necesiten y pulsa "3. EXPORTAR PDF AJUSTADO".
+   Ese boton esta en la parte SUPERIOR DERECHA, siempre a la vista.
+   Todos los ajustes se aplican en una sola exportacion.
+
+ELIMINAR PAGINA (SIN ALTERAR EL ARCHIVO ORIGINAL)
+- En la pagina que quieres descartar, marca "Eliminar pagina (no exportar)".
+- Al navegar se conserva la marca de cada pagina de forma independiente.
+- Puedes regresar a esa pagina y desmarcarla cuando quieras.
+- El PDF exportado NO incluye las paginas marcadas. Las demas quedan en
+  su orden original. No permite exportar si marcaste TODAS las paginas.
+- Esta opcion funciona tanto en modo individual como en modo Portada/Resto.
+
+NUEVO v2.0: ELIMINAR TODAS LAS PAGINAS A PARTIR DE ESTA
+- Navega hasta la PRIMERA pagina que deseas descartar. Ejemplo: pagina 14.
+- Marca "Eliminar todas las paginas a partir de esta".
+- Al exportar se omitiran la pagina 14, la 15, la 16... hasta la ultima.
+  Las paginas 1 a 13 se conservaran, salvo aquellas que hayas marcado
+  individualmente con "Eliminar pagina (no exportar)".
+- Puedes seguir navegando, ajustando y haciendo zoom. La marca masiva
+  seguira guardada en la pagina donde comenzaste la exclusion.
+- Para CANCELAR la eliminacion masiva, vuelve a esa pagina y desmarca
+  la casilla. Las eliminaciones individuales permanecen como estaban.
+- Para CAMBIAR el comienzo del corte, marca la casilla en otra pagina:
+  se sustituye el punto anterior (NO se acumulan varios cortes masivos).
+- Si el corte deja el PDF sin ninguna pagina, el programa impide exportar
+  y te pide conservar al menos una pagina.
+- El ajuste de las paginas no se pierde por marcar o desmarcar exclusiones.
+
+ZOOM EN LA SUPERPOSICION (SE MANTIENE DE LA V0.0)
+- El panel DERECHO permite zoom de 100% a 800%, botones + / - y "Ajustar".
+- Ctrl + rueda del mouse sobre el panel: zoom en la zona del cursor.
+- Arrastra el documento ampliado con el mouse para desplazarte.
+- La rueda normal y las barras sirven para recorrer la hoja.
+- Ajusta la escala, posicion o rotacion sin salir de la vista ampliada.
+- El zoom es solamente visual: NO modifica el PDF exportado.
+
+MODO ORIGINAL v0.0: PORTADA / RESTO
+- Desmarca "Escalado por pagina" para seguir usando los dos grupos
+  originales: Portada y Resto, sin rotacion individual.
+- Si nunca ajustaste "Resto", los cambios de la portada se copian al resto.
+- Puedes volver a activar "Escalado por pagina" y recuperar los ajustes
+  individuales que hiciste durante ESTA sesion.
+- ATENCION: Al exportar se usa el modo que este ACTIVADO en ese momento.
+  Es decir, para exportar las rotaciones y escalas independientes, deja
+  marcada la casilla "Escalado por pagina" antes de exportar.
+
+NOTAS TECNICAS
+- Mantiene el tamano de cada pagina basado en la referencia digital.
+- La transformacion se aplica directamente al contenido del PDF: NO se
+  rasteriza en la exportacion. Se conserva texto y capa OCR si existen.
+- Si el escaneo NO tenia capa OCR, este programa no inventa una: debes
+  aplicar OCR despues de ajustar, antes de procesar con el parser.
+- La rotacion se hace alrededor del centro del contenido de cada pagina.
+- Una ampliacion, giro o desplazamiento excesivos pueden recortar contenido
+  que quede fuera de la hoja. Revisa antes de exportar.
+- "Autoalinear" es experimental y puede fallar entre formatos distintos.
+- El ajuste por pagina y las exclusiones se conservan al navegar, dentro
+  de la sesion del programa; no se guardan en un proyecto aparte.
+- La herramienta trabaja 100% local, sin transmitir tus PDF.
+
+VERSIONES
+- v0.0: normalizador base, zoom y modo Portada/Resto.
+- v1.0: v0.0 + escalado individual + rotacion individual + eliminar pagina.
+- v2.0: v1.0 + exportar siempre visible + eliminar desde pagina actual
+  hasta el final (combinable con eliminaciones individuales).
