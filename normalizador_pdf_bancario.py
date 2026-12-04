@@ -200,8 +200,18 @@ def export_pdf(scan_doc, ref_doc, params, filename: str, *,
                                     mx + bw / 2, my + bh / 2)
             # Transforma todo el contenido PDF (tambien OCR existente).
             # keep_proportion=False conserva la escala independiente X/Y.
-            page.show_pdf_page(destination, scan_doc, i,
-                               keep_proportion=False, rotate=angle)
+            if src.rotation:
+                # PyMuPDF show_pdf_page does not reproduce a source page's
+                # /Rotate metadata in the same coordinates as get_pixmap.
+                # Bake it into a temporary page so preview and export agree.
+                with fitz.open() as upright:
+                    upright.insert_pdf(scan_doc, from_page=i, to_page=i)
+                    upright[0].remove_rotation()
+                    page.show_pdf_page(destination, upright, 0,
+                                       keep_proportion=False, rotate=angle)
+            else:
+                page.show_pdf_page(destination, scan_doc, i,
+                                   keep_proportion=False, rotate=angle)
         output.set_metadata({
             "title": "PDF escaneado alineado con referencia digital",
             "creator": "Normalizador PDF Bancario v2.0 (local)",
@@ -305,7 +315,7 @@ class App:
         self.scan_spin.bind("<KeyRelease>", self.on_scan_page_changed)
         self.ref_spin.bind("<FocusOut>", self.on_ref_page_changed)
         self.scan_spin.bind("<FocusOut>", self.on_scan_page_changed)
-        ttk.Button(groupbar, text="Autoalinear (experimental)", command=self.auto_align).pack(side="right")
+        ttk.Button(groupbar, text="Autoalinear", command=self.auto_align).pack(side="right")
 
         # Unicamente v1.0: modo individual y eliminacion en la exportacion.
         modebar = ttk.Frame(main)
@@ -927,6 +937,36 @@ class App:
         try:
             ir = self.page_index(self.ref_doc, self.ref_page_var)
             is_ = self.page_index(self.scan_doc, self.scan_page_var)
+            # For BBVA, match only stable header anchors. Never fall back to
+            # the experimental full-page matcher after rejecting a BBVA fit.
+            if cv2 is not None:
+                from bbva_alignment import reference_anchors, choose_bbva_alignment
+                if any(reference_anchors(p) is not None for p in self.ref_doc):
+                    result, ref_index = choose_bbva_alignment(
+                        self.ref_doc, self.scan_doc[is_], ir)
+                    if not self.per_page_var.get():
+                        self.per_page_var.set(True)
+                        self.toggle_per_page()
+                    self._loading_controls = True
+                    try:
+                        self.active_scan_page = is_
+                        self.reference_pages[is_] = ref_index
+                        self.ref_page_var.set(ref_index + 1)
+                        for var, val in zip(self.vars, result.values[:4]):
+                            var.set(round(val, 2))
+                        self.rotation_var.set(f"{result.angle:.2f}")
+                        self.rotation_slider_var.set(max(-10, min(10, result.angle)))
+                    finally:
+                        self._loading_controls = False
+                    self.store_params()
+                    self.sync_overlay_geometry()
+                    self.status.set(
+                        f"BBVA: {result.inliers} coincidencias | "
+                        f"bordes {result.edge_score:.0%} | error mediano "
+                        f"{result.residual_pt:.2f} pt | referencia {ref_index+1}. "
+                        "Verifica los margenes antes de exportar.")
+                    self.schedule_preview()
+                    return
             scale, dx, dy, n, angle = estimate_alignment(self.ref_doc[ir], self.scan_doc[is_])
             if not -80 <= dx <= 80 or not -100 <= dy <= 100:
                 raise ValueError("El desplazamiento calculado es excesivo y podria indicar una falsa coincidencia")
