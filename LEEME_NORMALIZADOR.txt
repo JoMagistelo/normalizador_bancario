@@ -73,6 +73,22 @@ MODO ORIGINAL v0.0: PORTADA / RESTO
   Es decir, para exportar las rotaciones y escalas independientes, deja
   marcada la casilla "Escalado por pagina" antes de exportar.
 
+AUTOALINEAR BBVA
+- Abre un PDF digital BBVA y el escaneado. Selecciona una hoja escaneada
+  y pulsa Autoalinear. Se activa el ajuste individual cuando hay un resultado.
+- Se reconocen el logo y las etiquetas fijas de la tabla de cuenta/cliente.
+  No se comparan nombres, numeros de cuenta ni movimientos como anclas.
+- Si la pagina digital elegida no coincide, se buscan otras geometrias
+  de encabezado del mismo PDF. La pagina de referencia se actualiza.
+- Se estiman escala, desplazamiento y giro, incluidos giros de 90/180/270
+  grados con inclinacion pequena. El indicador de bordes mide coincidencia
+  visual de las anclas; NO es una probabilidad de exito de la extraccion.
+- Si las anclas son insuficientes o ambiguas, no se aplica un ajuste nuevo.
+  Usa los controles manuales y comprueba que no se recorte contenido.
+- No se eliminan paginas automaticamente. El PDF original queda intacto.
+- Pruebas locales sinteticas: py -m unittest -v test_bbva_alignment
+- Se requiere PyMuPDF reciente (remove_rotation), OpenCV y Pillow.
+
 NOTAS TECNICAS
 - Mantiene el tamano de cada pagina basado en la referencia digital.
 - La transformacion se aplica directamente al contenido del PDF: NO se
@@ -82,7 +98,7 @@ NOTAS TECNICAS
 - La rotacion se hace alrededor del centro del contenido de cada pagina.
 - Una ampliacion, giro o desplazamiento excesivos pueden recortar contenido
   que quede fuera de la hoja. Revisa antes de exportar.
-- "Autoalinear" es experimental y puede fallar entre formatos distintos.
+- En otros bancos, "Autoalinear" conserva el algoritmo experimental anterior.
 - El ajuste por pagina y las exclusiones se conservan al navegar, dentro
   de la sesion del programa; no se guardan en un proyecto aparte.
 - La herramienta trabaja 100% local, sin transmitir tus PDF.
